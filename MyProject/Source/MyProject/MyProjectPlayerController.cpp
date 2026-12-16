@@ -16,6 +16,8 @@
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
 #include "NavigationSystem.h"
+#include "EnhancedInputComponent.h"
+#include "InputAction.h"
 
 void AMyProjectPlayerController::BeginPlay()
 {
@@ -52,6 +54,14 @@ void AMyProjectPlayerController::SetupInputComponent()
 	{
 		InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleSelectUnit);
 		InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleMoveOrder);
+		
+		if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent))
+		{
+			if (PossessUnitAction)
+			{
+				EnhancedInput->BindAction(PossessUnitAction, ETriggerEvent::Started,this, &AMyProjectPlayerController::HandlePossessUnit);
+			}
+		}
 		
 		// Add Input Mapping Contexts
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
@@ -155,6 +165,21 @@ void AMyProjectPlayerController::UpdateControlInputMode()
 	const bool bCommandMode = Cast<ACommanderPawn>(GetPawn()) != nullptr;
 	bShowMouseCursor = bCommandMode;
 	
+	if (DirectControlContext && GetLocalPlayer())
+	{
+		if (auto* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+		{
+			if (Cast<AMyProjectCharacter>(GetPawn()))
+			{
+				Subsystem->AddMappingContext(DirectControlContext, 10);
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(DirectControlContext);
+			}
+		}
+	}
+
 	if (bCommandMode)
 	{
 		FInputModeGameAndUI InputMode;
@@ -260,3 +285,33 @@ void AMyProjectPlayerController::HandleMoveOrder()
 	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | Destination=%s"), Unit->GetUnitID(), *Destination.ToString());
 }
 
+void AMyProjectPlayerController::HandlePossessUnit()
+{
+	ACommanderPawn* Commander = Cast<ACommanderPawn>(GetPawn());
+	AMyProjectCharacter* Unit = SelectedUnit.Get();
+
+	if (!HasAuthority() || !Commander || !Unit || !Unit->CanBeCommandedBy(CommanderPlayerID))
+	{
+		return;
+	}
+
+	const EUnitOrderState State = Unit->GetCurrentOrder().OrderState;
+	if (State == EUnitOrderState::Pending || State == EUnitOrderState::Executing)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Wait for move completion"));
+		return;
+	}
+
+	SavedCommanderPawn = Commander;
+	Possess(Unit);
+
+	if (GetPawn() != Unit)
+	{
+		SavedCommanderPawn.Reset();
+		UE_LOG(LogTemp, Warning, TEXT("Possess failed"));
+		return;
+	}
+
+	ClearUnitSelection();
+	UE_LOG(LogTemp, Log, TEXT("Possessed: UnitID=%d"), Unit->GetUnitID());
+}

@@ -11,6 +11,7 @@
 class UInputMappingContext;
 class UUserWidget;
 class AMyProjectCharacter;
+class UInputAction;
 
 /**
  *  Basic PlayerController class for a third person game
@@ -65,6 +66,17 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Command")
 	int32 CommanderPlayerID = 1;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputAction> PossessUnitAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputMappingContext> DirectControlContext;
+
+	UPROPERTY(Transient)
+	TWeakObjectPtr<APawn> SavedCommanderPawn;
+
+	void HandlePossessUnit();
+
 	// 현재 선택한 유닛
 	UPROPERTY(Transient)
 	TWeakObjectPtr<AMyProjectCharacter> SelectedUnit;
