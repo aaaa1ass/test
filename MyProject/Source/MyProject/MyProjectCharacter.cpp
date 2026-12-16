@@ -132,3 +132,47 @@ void AMyProjectCharacter::DoJumpEnd()
 	// signal the character to stop jumping
 	StopJumping();
 }
+
+bool AMyProjectCharacter::HasValidUnitIdentity() const
+{
+	return UnitID >= 0 && TeamID >= 0 && CommandingPlayerID >= 0;
+}
+
+bool AMyProjectCharacter::IsSameTeam(const AMyProjectCharacter* OtherUnit) const
+{
+	if (!IsValid(OtherUnit))
+	{
+		return false;
+	}
+	
+	if (TeamID < 0 || OtherUnit->GetTeamID() < 0)
+	{
+		return false;
+	}
+	
+	return TeamID == OtherUnit->GetTeamID();
+}
+
+bool AMyProjectCharacter::CanBeCommandedBy(int32 PlayerID) const
+{
+	if (!HasValidUnitIdentity()||PlayerID < 0)
+	{
+		return false;
+	}
+	return CommandingPlayerID == PlayerID;
+}
+
+bool AMyProjectCharacter::InitializeUnit(int32 InUnitID, int32 InTeamID, int32 InCommandingPlayerID)
+{
+	// 유효하지 않은 식별 정보 검사
+	if (InUnitID < 0 || InTeamID < 0 || InCommandingPlayerID < 0)
+	{
+		return false;
+	}
+	
+	UnitID = InUnitID;
+	TeamID = InTeamID;
+	CommandingPlayerID = InCommandingPlayerID;
+	
+	return true;
+}

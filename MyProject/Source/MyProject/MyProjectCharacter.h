@@ -33,6 +33,22 @@ class AMyProjectCharacter : public ACharacter
 	UCameraComponent* FollowCamera;
 	
 protected:
+	
+	// 유닛 고유 식별 번호
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Unit|Identity")
+	int32 UnitID = INDEX_NONE;
+	
+	// 유닛 소속 팀
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Unit|Identity")
+	int32 TeamID = INDEX_NONE;
+	
+	// 해당 유닛의 명령 권한을 가진 플레이어
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Unit|Identity")
+	int32 CommandingPlayerID = INDEX_NONE;
+	
+	// 현재 유닛 선택 여부
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Unit|Selection")
+	bool bIsSelected = false;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
@@ -87,6 +103,35 @@ public:
 	virtual void DoJumpEnd();
 
 public:
+	bool InitializeUnit(int32 InUnitID, int32 InTeamID, int32 InCommandingPlayerID);
+	
+	// 유닛 고유 번호 반환
+	UFUNCTION(BlueprintPure, Category = "Unit|Identity")
+	int32 GetUnitID() const { return UnitID; }
+	
+	// 소속 팀 반환
+	UFUNCTION(BlueprintPure, Category = "Unit|Identity")
+	int32 GetTeamID() const { return TeamID; }
+	
+	// 담당 플레이어 번호 반환
+	UFUNCTION(BlueprintPure, Category = "Unit|Identity")
+	int32 GetCommandingPlayerID() const { return CommandingPlayerID; }
+	
+	// 유닛 선택 여부 반환
+	UFUNCTION(BlueprintPure, Category = "Unit|Selection")
+	bool IsUnitSelected() const { return bIsSelected; }
+	
+	// 유닛 식별 정보 유효성 검사
+	UFUNCTION(BlueprintPure, Category = "Unit|Identity")
+	bool HasValidUnitIdentity() const;
+	
+	// 동일한 팀인지 검사
+	UFUNCTION(BlueprintPure, Category = "Unit|Identity")
+	bool IsSameTeam(const AMyProjectCharacter* OtherUnit) const;
+	
+	// 해당 플레이어의 명령 권한 검사
+	UFUNCTION(BlueprintPure, Category = "Unit|Command")
+	bool CanBeCommandedBy(int32 PlayerID) const;
 
 	/** Returns CameraBoom subobject **/
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
