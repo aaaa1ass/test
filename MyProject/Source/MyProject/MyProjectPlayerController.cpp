@@ -9,10 +9,15 @@
 #include "Blueprint/UserWidget.h"
 #include "MyProject.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+#include "MyProjectCharacter.h"
+#include "Commander/CommanderPawn.h"
+#include "Components/InputComponent.h"
+#include "InputCoreTypes.h"
 
 void AMyProjectPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	UpdateControlInputMode();
 
 	// only spawn touch controls on local player controllers
 	if (IsLocalPlayerController() && ShouldUseTouchControls())
@@ -37,10 +42,13 @@ void AMyProjectPlayerController::BeginPlay()
 void AMyProjectPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
-
+	
+	
 	// only add IMCs for local player controllers
 	if (IsLocalPlayerController())
 	{
+		InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleSelectUnit);
+		
 		// Add Input Mapping Contexts
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 		{
@@ -66,3 +74,61 @@ bool AMyProjectPlayerController::ShouldUseTouchControls() const
 	// are we on a mobile platform? Should we force touch?
 	return SVirtualJoystick::ShouldDisplayTouchInterface() || bForceTouchControls;
 }
+
+AMyProjectCharacter* AMyProjectPlayerController::FindUnitUnderCursor() const
+{
+	FHitResult Hit;
+	if (!GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, Hit))
+	{
+		return nullptr;
+	}
+
+	return Cast<AMyProjectCharacter>(Hit.GetActor());
+}
+
+void AMyProjectPlayerController::HandleSelectUnit()
+{
+	if (!Cast<ACommanderPawn>(GetPawn()))
+	{
+		return;
+	}
+
+	if (const AMyProjectCharacter* Unit = FindUnitUnderCursor())
+	{
+		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | TeamID=%d"), Unit->GetUnitID(), Unit->GetTeamID());
+	}
+}
+
+void AMyProjectPlayerController::SetPawn(APawn* InPawn)
+{
+	Super::SetPawn(InPawn);
+
+	if (HasActorBegunPlay())
+	{
+		UpdateControlInputMode();
+	}
+}
+
+void AMyProjectPlayerController::UpdateControlInputMode()
+{
+	if (!IsLocalPlayerController())
+	{
+		return;
+	}
+
+	const bool bCommandMode = Cast<ACommanderPawn>(GetPawn()) != nullptr;
+	bShowMouseCursor = bCommandMode;
+	
+	if (bCommandMode)
+	{
+		FInputModeGameAndUI InputMode;
+		InputMode.SetHideCursorDuringCapture(false);
+		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		SetInputMode(InputMode);
+	}
+	else
+	{
+		SetInputMode(FInputModeGameOnly());
+	}
+}
+

@@ -10,6 +10,7 @@
 
 class UInputMappingContext;
 class UUserWidget;
+class AMyProjectCharacter;
 
 /**
  *  Basic PlayerController class for a third person game
@@ -41,14 +42,19 @@ protected:
 	/** If true, the player will use UMG touch controls even if not playing on mobile platforms */
 	UPROPERTY(EditAnywhere, Config, Category = "Input|Touch Controls")
 	bool bForceTouchControls = false;
+	
+	virtual void SetPawn(APawn* InPawn) override;
+	void UpdateControlInputMode();
 
 	/** Gameplay initialization */
 	virtual void BeginPlay() override;
 
 	/** Input mapping context setup */
 	virtual void SetupInputComponent() override;
-
+	
 	/** Returns true if the player should use UMG touch controls */
 	bool ShouldUseTouchControls() const;
-
+	
+	AMyProjectCharacter* FindUnitUnderCursor() const;
+	void HandleSelectUnit();
 };
