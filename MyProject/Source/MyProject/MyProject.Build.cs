@@ -22,7 +22,10 @@ public class MyProject : ModuleRules
 			"Slate"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		PrivateDependencyModuleNames.AddRange(new string[] {
+			"NavigationSystem",
+			"GameplayTasks"
+		});
 
 		PublicIncludePaths.AddRange(new string[] {
 			"MyProject",
