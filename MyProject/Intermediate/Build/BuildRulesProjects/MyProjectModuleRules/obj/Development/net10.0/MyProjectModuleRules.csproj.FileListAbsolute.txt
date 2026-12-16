@@ -1,5 +1,0 @@
-C:\Users\USER\Desktop\Project\MyProject\Intermediate\Build\BuildRulesProjects\MyProjectModuleRules\obj\Development\net10.0\MyProjectModuleRules.csproj.AssemblyReference.cache
-C:\Users\USER\Desktop\Project\MyProject\Intermediate\Build\BuildRulesProjects\MyProjectModuleRules\obj\Development\net10.0\MyProjectModuleRules.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\USER\Desktop\Project\MyProject\Intermediate\Build\BuildRulesProjects\MyProjectModuleRules\obj\Development\net10.0\MyProjectModuleRules.AssemblyInfoInputs.cache
-C:\Users\USER\Desktop\Project\MyProject\Intermediate\Build\BuildRulesProjects\MyProjectModuleRules\obj\Development\net10.0\MyProjectModuleRules.AssemblyInfo.cs
-C:\Users\USER\Desktop\Project\MyProject\Intermediate\Build\BuildRulesProjects\MyProjectModuleRules\obj\Development\net10.0\MyProjectModuleRules.csproj.CoreCompileInputs.cache
