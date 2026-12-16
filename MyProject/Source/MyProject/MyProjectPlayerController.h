@@ -57,4 +57,14 @@ protected:
 	
 	AMyProjectCharacter* FindUnitUnderCursor() const;
 	void HandleSelectUnit();
+
+	// 싱글플레이 테스트용 지휘자 ID
+	UPROPERTY(EditDefaultsOnly, Category = "Command")
+	int32 CommanderPlayerID = 1;
+	
+	// 현재 선택한 유닛
+	UPROPERTY(Transient)
+	TWeakObjectPtr<AMyProjectCharacter> SelectedUnit;
+
+	void ClearUnitSelection();
 };

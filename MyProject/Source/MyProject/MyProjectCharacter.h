@@ -49,7 +49,7 @@ protected:
 	// 현재 유닛 선택 여부
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Unit|Selection")
 	bool bIsSelected = false;
-
+	
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* JumpAction;
@@ -69,7 +69,7 @@ protected:
 public:
 
 	/** Constructor */
-	AMyProjectCharacter();	
+	AMyProjectCharacter();
 
 protected:
 
@@ -120,6 +120,8 @@ public:
 	// 유닛 선택 여부 반환
 	UFUNCTION(BlueprintPure, Category = "Unit|Selection")
 	bool IsUnitSelected() const { return bIsSelected; }
+	
+	void SetUnitSelected(bool bSelected) { bIsSelected = bSelected; }
 	
 	// 유닛 식별 정보 유효성 검사
 	UFUNCTION(BlueprintPure, Category = "Unit|Identity")

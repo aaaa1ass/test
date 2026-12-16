@@ -93,10 +93,42 @@ void AMyProjectPlayerController::HandleSelectUnit()
 		return;
 	}
 
-	if (const AMyProjectCharacter* Unit = FindUnitUnderCursor())
+	AMyProjectCharacter* Unit = FindUnitUnderCursor();
+
+	if (!IsValid(Unit))
 	{
-		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | TeamID=%d"), Unit->GetUnitID(), Unit->GetTeamID());
+		ClearUnitSelection();
+		return;
 	}
+
+	if (!Unit->CanBeCommandedBy(CommanderPlayerID))
+	{
+		UE_LOG(LogTemp, Log, TEXT("Selection denied: UnitID=%d"),
+			Unit->GetUnitID());
+		return;
+	}
+
+	if (SelectedUnit.Get() == Unit)
+	{
+		return;
+	}
+
+	ClearUnitSelection();
+	SelectedUnit = Unit;
+	Unit->SetUnitSelected(true);
+
+	UE_LOG(LogTemp, Log, TEXT("Selected: UnitID=%d"), Unit->GetUnitID());
+}
+
+void AMyProjectPlayerController::ClearUnitSelection()
+{
+	if (AMyProjectCharacter* Unit = SelectedUnit.Get())
+	{
+		Unit->SetUnitSelected(false);
+		UE_LOG(LogTemp, Log, TEXT("Deselected: UnitID=%d"), Unit->GetUnitID());
+	}
+
+	SelectedUnit.Reset();
 }
 
 void AMyProjectPlayerController::SetPawn(APawn* InPawn)
