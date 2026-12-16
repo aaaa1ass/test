@@ -1,0 +1,51 @@
+{
+	"moduleName": "ToolsetRegistry",
+	"toolsets":
+	{
+		"toolsetRegistry.AgentSkillToolset":
+		{
+			"toolsetClass": "/Script/ToolsetRegistry.AgentSkillToolset",
+			"description": "Provides tools for listing, reading, and creating/updating skills.",
+			"jsonSchema": "{\"name\":\"ToolsetRegistry.AgentSkillToolset\",\"version\":\"1.0\",\"description\":\"Provides tools for listing, reading, and creating/updating skills.\",\"tools\":[{\"description\":\"Updates an existing AgentSkill.\\nThis should ONLY be called after getting explicit direction or permission from the user.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.UpdateSkill\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"skillPath\":{\"type\":\"string\",\"description\":\"The full path to the skill to modify i.e. /Game/Skills/MySkill.MySkill_C.\"},\"description\":{\"type\":\"string\",\"description\":\"The brief description of the skill.\"},\"details\":{\"title\":\"AgentSkillDetails\",\"description\":\"Detailed information about how to use the skill.\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}}},\"required\":[\"skillPath\",\"description\",\"details\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"boolean\",\"description\":\"True if the skill was updated.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"write\"}},{\"description\":\"Gets a summary of all AgentSkills in the project.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.ListSkills\",\"inputSchema\":{\"type\":\"object\",\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"},\"description\":\"A dictionary where the key is the Skill path and the value is a description.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Returns detailed information about a specific set of AgentSkills.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.GetSkills\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"skillPaths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A list of paths to the AgentSkills to retrieve.\"}},\"required\":[\"skillPaths\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"title\":\"AgentSkillDetails\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}},\"description\":\"A dictionary where the key is the Skill path and the value is detailed info.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Creates a new AgentSkill.\\nThis should ONLY be called after getting explicit direction or permission from the user.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.CreateSkill\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"folderPath\":{\"type\":\"string\",\"description\":\"The folder in which to create the skill. i.e. /Game/Skills/.\"},\"assetName\":{\"type\":\"string\",\"description\":\"The name of the skill to create i.e. MySkill.\"},\"description\":{\"type\":\"string\",\"description\":\"The brief description of the skill.\"},\"details\":{\"title\":\"AgentSkillDetails\",\"description\":\"Detailed information about how to use the skill.\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}}},\"required\":[\"folderPath\",\"assetName\",\"description\",\"details\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The path for the created Skill class. Empty if unsuccessful.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"write\"}}]}",
+			"tools":
+			{
+				"updateSkill":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Updates an existing AgentSkill.\\nThis should ONLY be called after getting explicit direction or permission from the user.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.UpdateSkill\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"skillPath\":{\"type\":\"string\",\"description\":\"The full path to the skill to modify i.e. /Game/Skills/MySkill.MySkill_C.\"},\"description\":{\"type\":\"string\",\"description\":\"The brief description of the skill.\"},\"details\":{\"title\":\"AgentSkillDetails\",\"description\":\"Detailed information about how to use the skill.\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}}},\"required\":[\"skillPath\",\"description\",\"details\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"boolean\",\"description\":\"True if the skill was updated.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": false,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				},
+				"listSkills":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Gets a summary of all AgentSkills in the project.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.ListSkills\",\"inputSchema\":{\"type\":\"object\",\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"},\"description\":\"A dictionary where the key is the Skill path and the value is a description.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"getSkills":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Returns detailed information about a specific set of AgentSkills.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.GetSkills\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"skillPaths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A list of paths to the AgentSkills to retrieve.\"}},\"required\":[\"skillPaths\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"title\":\"AgentSkillDetails\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}},\"description\":\"A dictionary where the key is the Skill path and the value is detailed info.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"createSkill":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Creates a new AgentSkill.\\nThis should ONLY be called after getting explicit direction or permission from the user.\",\"name\":\"ToolsetRegistry.AgentSkillToolset.CreateSkill\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"folderPath\":{\"type\":\"string\",\"description\":\"The folder in which to create the skill. i.e. /Game/Skills/.\"},\"assetName\":{\"type\":\"string\",\"description\":\"The name of the skill to create i.e. MySkill.\"},\"description\":{\"type\":\"string\",\"description\":\"The brief description of the skill.\"},\"details\":{\"title\":\"AgentSkillDetails\",\"description\":\"Detailed information about how to use the skill.\",\"type\":\"object\",\"properties\":{\"instructions\":{\"type\":\"string\",\"description\":\"Detailed information about how to use the skill.\",\"default\":\"\"}}}},\"required\":[\"folderPath\",\"assetName\",\"description\",\"details\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The path for the created Skill class. Empty if unsuccessful.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": false,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				}
+			}
+		}
+	}
+}

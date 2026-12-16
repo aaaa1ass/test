@@ -1,0 +1,14 @@
+"C:/Users/USER/Desktop/Project/MyProject/Source/MyProject/MyProjectPlayerController.cpp"
+@"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/MyProject.Shared.rsp"
+/FI"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/MyProjectEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/FI"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/Definitions.MyProject.h"
+/Yu"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/MyProjectEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/Fp"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/MyProjectEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.pch"
+/Fo"C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/MyProjectPlayerController.cpp.obj"
+/experimental:log "C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/MyProjectPlayerController.cpp.sarif"
+/sourceDependencies "C:/Users/USER/Desktop/Project/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/MyProjectPlayerController.cpp.dep.json"
+/nologo
+/TP
+/GR-
+/std:c++20
+/wd5054

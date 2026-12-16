@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <None Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\ChaosTestHarness.Build.cs" />
+    <None Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\ChaosTestHarness.Target.cs" />
+    <Filter Include="Private">
+      <UniqueIdentifier>{47F9082F-C380-3A62-9531-096AA1D110F1}</UniqueIdentifier>
+    </Filter>
+    <ClCompile Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Private\ChaosTestErrorLogSuppressor.cpp">
+      <Filter>Private</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Private\ChaosTestScene.cpp">
+      <Filter>Private</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Private\Init.cpp">
+      <Filter>Private</Filter>
+    </ClCompile>
+    <Filter Include="Public">
+      <UniqueIdentifier>{3D067BED-FE2F-3677-870D-D6CCF64D05ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Public\Chaos">
+      <UniqueIdentifier>{E35CC491-62A9-36E3-8210-95511FAA8E38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Public\Chaos\LowLevelTest">
+      <UniqueIdentifier>{3E21F928-ABA2-362E-B361-953E51004AAB}</UniqueIdentifier>
+    </Filter>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestCatch2.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestErrorLogSuppressor.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestHarness.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestMatchers.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestScene.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\..\Epic Games\UE_5.9\Engine\Source\Developer\ChaosTestHarness\Public\Chaos\LowLevelTest\ChaosTestStringMakers.h">
+      <Filter>Public\Chaos\LowLevelTest</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
