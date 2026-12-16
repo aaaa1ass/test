@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Types/ControlMode.h"
 #include "MyProjectPlayerController.generated.h"
 
 class UInputMappingContext;
