@@ -13,6 +13,8 @@
 #include "Commander/CommanderPawn.h"
 #include "Components/InputComponent.h"
 #include "InputCoreTypes.h"
+#include "Components/CapsuleComponent.h"
+#include "DrawDebugHelpers.h"
 
 void AMyProjectPlayerController::BeginPlay()
 {
@@ -162,5 +164,32 @@ void AMyProjectPlayerController::UpdateControlInputMode()
 	{
 		SetInputMode(FInputModeGameOnly());
 	}
+}
+
+void AMyProjectPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+
+	if (IsLocalPlayerController() && Cast<ACommanderPawn>(GetPawn()))
+	{
+		DrawSelectedUnitMarker();
+	}
+}
+
+void AMyProjectPlayerController::DrawSelectedUnitMarker() const
+{
+	const AMyProjectCharacter* Unit = SelectedUnit.Get();
+	if (!Unit)
+	{
+		return;
+	}
+
+	const UCapsuleComponent* Capsule = Unit->GetCapsuleComponent();
+	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const float Radius = Capsule->GetScaledCapsuleRadius() + 20.f;
+	const FVector Center = Capsule->GetComponentLocation() - FVector::UpVector * (HalfHeight - 5.f);
+
+	DrawDebugCircle(GetWorld(), Center, Radius, 48, FColor::Green,false, 
+		-1.f, 0, 4.f,FVector::ForwardVector, FVector::RightVector, false);
 }
 
