@@ -70,4 +70,7 @@ protected:
 	TWeakObjectPtr<AMyProjectCharacter> SelectedUnit;
 
 	void ClearUnitSelection();
+
+	void HandleMoveOrder();
+	bool TryGetMoveDestination(FVector& OutDestination) const;
 };

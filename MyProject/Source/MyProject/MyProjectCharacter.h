@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+#include "Types/UnitOrderTypes.h"
 #include "MyProjectCharacter.generated.h"
 
 class USpringArmComponent;
@@ -50,6 +51,9 @@ protected:
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Unit|Selection")
 	bool bIsSelected = false;
 	
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Unit|Command")
+	FUnitOrder CurrentOrder;
+	
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* JumpAction;
@@ -70,6 +74,9 @@ public:
 
 	/** Constructor */
 	AMyProjectCharacter();
+	
+	bool ReceiveMoveOrder(int32 PlayerID, const FVector& Destination);
+	const FUnitOrder& GetCurrentOrder() const { return CurrentOrder; }
 
 protected:
 

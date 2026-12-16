@@ -176,3 +176,23 @@ bool AMyProjectCharacter::InitializeUnit(int32 InUnitID, int32 InTeamID, int32 I
 	
 	return true;
 }
+
+bool AMyProjectCharacter::ReceiveMoveOrder(int32 PlayerID, const FVector& Destination)
+{
+	if (!CanBeCommandedBy(PlayerID) || Destination.ContainsNaN())
+	{
+		return false;
+	}
+
+	FUnitOrder NewOrder;
+	NewOrder.OrderID = CurrentOrder.OrderID + 1;
+	NewOrder.OrderType = EUnitOrderType::Move;
+	NewOrder.OrderState = EUnitOrderState::Pending;
+	NewOrder.TargetLocation = Destination;
+
+	CurrentOrder = NewOrder;
+
+	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Pending | Target=%s"), UnitID, CurrentOrder.OrderID, *Destination.ToString());
+
+	return true;
+}

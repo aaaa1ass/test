@@ -15,6 +15,7 @@
 #include "InputCoreTypes.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
+#include "NavigationSystem.h"
 
 void AMyProjectPlayerController::BeginPlay()
 {
@@ -50,6 +51,7 @@ void AMyProjectPlayerController::SetupInputComponent()
 	if (IsLocalPlayerController())
 	{
 		InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleSelectUnit);
+		InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleMoveOrder);
 		
 		// Add Input Mapping Contexts
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
@@ -191,5 +193,70 @@ void AMyProjectPlayerController::DrawSelectedUnitMarker() const
 
 	DrawDebugCircle(GetWorld(), Center, Radius, 48, FColor::Green,false, 
 		-1.f, 0, 4.f,FVector::ForwardVector, FVector::RightVector, false);
+}
+
+bool AMyProjectPlayerController::TryGetMoveDestination(
+	FVector& OutDestination) const
+{
+	FHitResult Hit;
+	if (!GetHitResultUnderCursorByChannel(
+			UEngineTypes::ConvertToTraceType(ECC_Visibility), false, Hit))
+	{
+		return false;
+	}
+
+	// 유닛과 가파른 벽면은 이동 지점에서 제외
+	if (Cast<APawn>(Hit.GetActor()) || Hit.ImpactNormal.Z < 0.7f)
+	{
+		return false;
+	}
+
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	if (!Nav)
+	{
+		return false;
+	}
+
+	FNavLocation Projected;
+	const FVector SearchExtent(50.f, 50.f, 100.f);
+	if (!Nav->ProjectPointToNavigation(Hit.ImpactPoint, Projected, SearchExtent))
+	{
+		return false;
+	}
+
+	OutDestination = Projected.Location;
+	return true;
+}
+
+void AMyProjectPlayerController::HandleMoveOrder()
+{
+	if (!Cast<ACommanderPawn>(GetPawn()))
+	{
+		return;
+	}
+
+	AMyProjectCharacter* Unit = SelectedUnit.Get();
+	if (!Unit || !Unit->CanBeCommandedBy(CommanderPlayerID))
+	{
+		return;
+	}
+
+	FVector Destination;
+	if (!TryGetMoveDestination(Destination))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid move destination"));
+		return;
+	}
+	
+	if (!Unit->ReceiveMoveOrder(CommanderPlayerID, Destination))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Move order rejected"));
+		return;
+	}
+
+	DrawDebugCircle(GetWorld(), Destination + FVector::UpVector * 5.f,45.f, 32, FColor::Blue, false, 
+		2.f, 0, 4.f,FVector::ForwardVector, FVector::RightVector, false);
+
+	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | Destination=%s"), Unit->GetUnitID(), *Destination.ToString());
 }
 
