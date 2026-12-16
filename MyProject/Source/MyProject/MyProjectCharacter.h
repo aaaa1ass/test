@@ -7,11 +7,14 @@
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
 #include "Types/UnitOrderTypes.h"
+#include "AITypes.h"
 #include "MyProjectCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
+class UPathFollowingComponent;
+struct FPathFollowingResult;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -75,6 +78,13 @@ public:
 	/** Constructor */
 	AMyProjectCharacter();
 	
+	bool ExecuteMoveOrder();
+	TWeakObjectPtr<UPathFollowingComponent> ActivePathFollowing;
+	FDelegateHandle MoveFinishedHandle;
+	FAIRequestID ActiveMoveID;
+
+	void UnbindMoveFinished();
+	void HandleMoveFinished(FAIRequestID RequestID, const FPathFollowingResult& Result);
 	bool ReceiveMoveOrder(int32 PlayerID, const FVector& Destination);
 	const FUnitOrder& GetCurrentOrder() const { return CurrentOrder; }
 

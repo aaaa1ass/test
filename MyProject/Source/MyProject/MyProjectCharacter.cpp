@@ -12,6 +12,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "MyProject.h"
+#include "AIController.h"
+#include "AITypes.h"
+#include "Navigation/PathFollowingComponent.h"
 
 AMyProjectCharacter::AMyProjectCharacter()
 {
@@ -194,5 +197,87 @@ bool AMyProjectCharacter::ReceiveMoveOrder(int32 PlayerID, const FVector& Destin
 
 	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Pending | Target=%s"), UnitID, CurrentOrder.OrderID, *Destination.ToString());
 
-	return true;
+	return ExecuteMoveOrder();
+}
+
+bool AMyProjectCharacter::ExecuteMoveOrder()
+{
+	AAIController* AI = Cast<AAIController>(GetController());
+	if (!AI)
+	{
+		CurrentOrder.OrderState = EUnitOrderState::Failed;
+		UE_LOG(LogTemp, Warning, TEXT("UnitID=%d | Controller=%s"),
+			UnitID, *GetNameSafe(GetController()));
+		return false;
+	}
+	
+	UPathFollowingComponent* PathFollowing = AI->GetPathFollowingComponent();
+	if (!IsValid(PathFollowing))
+	{
+		CurrentOrder.OrderState = EUnitOrderState::Failed;
+		return false;
+	}
+
+	// 이전 명령의 종료 이벤트가 새 명령에 영향을 주지 않도록 정리
+	UnbindMoveFinished();
+	AI->StopMovement();
+
+	FAIMoveRequest Request(CurrentOrder.TargetLocation);
+	Request.SetUsePathfinding(true);
+	Request.SetAllowPartialPath(false);
+	Request.SetProjectGoalLocation(false);
+	Request.SetAcceptanceRadius(CurrentOrder.AcceptanceRadius);
+	Request.SetReachTestIncludesAgentRadius(false);
+
+	const FPathFollowingRequestResult Result = AI->MoveTo(Request);
+
+	switch (Result.Code)
+	{
+	case EPathFollowingRequestResult::RequestSuccessful:
+		ActivePathFollowing = PathFollowing;
+		ActiveMoveID = Result.MoveId;
+		MoveFinishedHandle = PathFollowing->OnRequestFinished.AddUObject(this, &AMyProjectCharacter::HandleMoveFinished);
+		CurrentOrder.OrderState = EUnitOrderState::Executing;
+		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Executing"),
+			UnitID, CurrentOrder.OrderID);
+		return true;
+
+	case EPathFollowingRequestResult::AlreadyAtGoal:
+		CurrentOrder.OrderState = EUnitOrderState::Completed;
+		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | Already at goal"), UnitID);
+		return true;
+
+	default:
+		CurrentOrder.OrderState = EUnitOrderState::Failed;
+		UE_LOG(LogTemp, Warning, TEXT("UnitID=%d | Move failed"), UnitID);
+		return false;
+	}
+}
+
+void AMyProjectCharacter::UnbindMoveFinished()
+{
+	if (UPathFollowingComponent* Path = ActivePathFollowing.Get())
+	{
+		Path->OnRequestFinished.Remove(MoveFinishedHandle);
+	}
+
+	MoveFinishedHandle.Reset();
+	ActivePathFollowing.Reset();
+	ActiveMoveID = FAIRequestID::InvalidRequest;
+}
+
+void AMyProjectCharacter::HandleMoveFinished(FAIRequestID RequestID, const FPathFollowingResult& Result)
+{
+	if (!ActiveMoveID.IsEquivalent(RequestID) || CurrentOrder.OrderState != EUnitOrderState::Executing)
+	{
+		return;
+	}
+
+	UnbindMoveFinished();
+
+	CurrentOrder.OrderState = Result.IsSuccess() ? EUnitOrderState::Completed : EUnitOrderState::Failed;
+
+	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | %s"),
+		UnitID, CurrentOrder.OrderID,
+		Result.IsSuccess() ? TEXT("Completed") : TEXT("Failed"));
 }
