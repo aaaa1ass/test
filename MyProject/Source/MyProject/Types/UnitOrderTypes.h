@@ -21,7 +21,8 @@ enum class EUnitOrderState : uint8
 	Executing	UMETA(DisplayName = "Executing"),
 	Suspended	UMETA(DisplayName = "Suspended"),
 	Completed	UMETA(DisplayName = "Completed"),
-	Failed		UMETA(DisplayName = "Failed")
+	Failed		UMETA(DisplayName = "Failed"),
+	Cancelled	UMETA(DisplayName = "Cancelled"),
 };
 
 // 유닛 명령 정보

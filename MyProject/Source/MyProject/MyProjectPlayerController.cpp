@@ -299,15 +299,14 @@ void AMyProjectPlayerController::HandlePossessUnit()
 	{
 		return;
 	}
-
-	const EUnitOrderState State = Unit->GetCurrentOrder().OrderState;
-	if (State == EUnitOrderState::Pending || State == EUnitOrderState::Executing)
-	{
-		UE_LOG(LogTemp, Log, TEXT("Wait for move completion"));
-		return;
-	}
-
+	
+	// 빙의 전 기존 이동 명령 취소
+	Unit->CancelCurrentMoveOrder();
+	
+	// 지휘 Pawn 저장
 	SavedCommanderPawn = Commander;
+	
+	// 선택 유닛 빙의
 	Possess(Unit);
 
 	if (GetPawn() != Unit)

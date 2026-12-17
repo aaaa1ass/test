@@ -86,6 +86,7 @@ public:
 	void UnbindMoveFinished();
 	void HandleMoveFinished(FAIRequestID RequestID, const FPathFollowingResult& Result);
 	bool ReceiveMoveOrder(int32 PlayerID, const FVector& Destination);
+	void CancelCurrentMoveOrder();
 	const FUnitOrder& GetCurrentOrder() const { return CurrentOrder; }
 
 protected:

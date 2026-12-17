@@ -281,3 +281,34 @@ void AMyProjectCharacter::HandleMoveFinished(FAIRequestID RequestID, const FPath
 		UnitID, CurrentOrder.OrderID,
 		Result.IsSuccess() ? TEXT("Completed") : TEXT("Failed"));
 }
+
+void AMyProjectCharacter::CancelCurrentMoveOrder()
+{
+	// 이동 명령인지 검사
+	if (CurrentOrder.OrderType != EUnitOrderType::Move)
+	{
+		return;
+	}
+
+	// 취소 가능한 명령 상태인지 검사
+	if (CurrentOrder.OrderState != EUnitOrderState::Pending &&
+		CurrentOrder.OrderState != EUnitOrderState::Executing &&
+		CurrentOrder.OrderState != EUnitOrderState::Suspended)
+	{
+		return;
+	}
+
+	// 기존 이동 완료 이벤트 해제
+	UnbindMoveFinished();
+
+	// 명령 취소 처리
+	CurrentOrder.OrderState = EUnitOrderState::Cancelled;
+
+	// AI 이동 중단
+	if (AAIController* AI = Cast<AAIController>(GetController()))
+	{
+		AI->StopMovement();
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Cancelled"), UnitID, CurrentOrder.OrderID);
+}
