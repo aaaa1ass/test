@@ -79,24 +79,6 @@ void AMyProjectPlayerController::SetupInputComponent()
 				EnhancedInput->BindAction(MoveOrderAction,ETriggerEvent::Started,this,&AMyProjectPlayerController::HandleMoveOrder);
 			}
 		}
-		
-		// Add Input Mapping Contexts
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
-		{
-			for (UInputMappingContext* CurrentContext : DefaultMappingContexts)
-			{
-				Subsystem->AddMappingContext(CurrentContext, 0);
-			}
-
-			// only add these IMCs if we're not using mobile touch input
-			if (!ShouldUseTouchControls())
-			{
-				for (UInputMappingContext* CurrentContext : MobileExcludedMappingContexts)
-				{
-					Subsystem->AddMappingContext(CurrentContext, 0);
-				}
-			}
-		}
 	}
 }
 
@@ -123,7 +105,7 @@ void AMyProjectPlayerController::HandleSelectUnit()
 	{
 		return;
 	}
-
+	
 	AMyProjectCharacter* Unit = FindUnitUnderCursor();
 
 	if (!IsValid(Unit))
@@ -179,34 +161,88 @@ void AMyProjectPlayerController::UpdateControlInputMode()
 		return;
 	}
 
-	const bool bCommandMode = Cast<ACommanderPawn>(GetPawn()) != nullptr;
-	bShowMouseCursor = bCommandMode;
-	
-	if (DirectControlContext && GetLocalPlayer())
+	// 현재 빙의 중인 Pawn을 기준으로 조작 모드 판단
+	if (Cast<ACommanderPawn>(GetPawn()))
 	{
-		if (auto* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
-		{
-			if (Cast<AMyProjectCharacter>(GetPawn()))
-			{
-				Subsystem->AddMappingContext(DirectControlContext, 10);
-			}
-			else
-			{
-				Subsystem->RemoveMappingContext(DirectControlContext);
-			}
-		}
+		ApplyControlMode(EControlMode::Command);
+	}
+	else if (Cast<AMyProjectCharacter>(GetPawn()))
+	{
+		ApplyControlMode(EControlMode::DirectControl);
+	}
+}
+
+void AMyProjectPlayerController::ApplyControlMode(EControlMode NewMode)
+{
+	if (!IsLocalPlayerController() || !GetLocalPlayer())
+	{
+		return;
+	}
+	
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+
+	if (!Subsystem)
+	{
+		return;
 	}
 
-	if (bCommandMode)
+	// 입력 매핑 설정 확인
+	if (!CommandContext || !DirectControlContext || (!ShouldUseTouchControls() && !MouseLookContext))
 	{
-		FInputModeGameAndUI InputMode;
-		InputMode.SetHideCursorDuringCapture(false);
-		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-		SetInputMode(InputMode);
+		UE_LOG(LogTemp, Warning, TEXT("Control mapping context is missing"));
+		return;
 	}
-	else
+
+	// 기존 조작 모드 매핑 제거
+	Subsystem->RemoveMappingContext(CommandContext);
+	Subsystem->RemoveMappingContext(DirectControlContext);
+
+	if (MouseLookContext)
 	{
-		SetInputMode(FInputModeGameOnly());
+		Subsystem->RemoveMappingContext(MouseLookContext);
+	}
+
+	CurrentControlMode = NewMode;
+	
+	switch (CurrentControlMode)
+	{
+	case EControlMode::Command:
+		{
+			// 지휘 모드 입력 활성화
+			Subsystem->AddMappingContext(CommandContext, 0);
+
+			bShowMouseCursor = true;
+
+			FInputModeGameAndUI InputMode;
+			InputMode.SetHideCursorDuringCapture(false);
+			InputMode.SetLockMouseToViewportBehavior(
+				EMouseLockMode::DoNotLock);
+
+			SetInputMode(InputMode);
+
+			UE_LOG(LogTemp, Log, TEXT("Control Mode: Command"));
+
+			break;
+		}
+
+	case EControlMode::DirectControl:
+		{
+			// 직접 조작 모드 입력 활성화
+			Subsystem->AddMappingContext(DirectControlContext, 0);
+
+			if (!ShouldUseTouchControls() && MouseLookContext)
+			{
+				Subsystem->AddMappingContext(MouseLookContext, 0);
+			}
+
+			bShowMouseCursor = false;
+
+			SetInputMode(FInputModeGameOnly());
+
+			UE_LOG(LogTemp, Log, TEXT("Control Mode: DirectControl"));
+
+			break;
+		}
 	}
 }
 

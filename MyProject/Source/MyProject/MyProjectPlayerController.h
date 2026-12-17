@@ -23,15 +23,22 @@ class AMyProjectPlayerController : public APlayerController
 	GENERATED_BODY()
 	
 protected:
+	// 지휘 모드 입력 매핑
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Mapping")
+	TObjectPtr<UInputMappingContext> CommandContext;
 
-	/** Input Mapping Contexts */
-	UPROPERTY(EditAnywhere, Category ="Input|Input Mappings")
-	TArray<UInputMappingContext*> DefaultMappingContexts;
+	// 직접 조작 모드 입력 매핑
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Mapping")
+	TObjectPtr<UInputMappingContext> DirectControlContext;
 
-	/** Input Mapping Contexts */
-	UPROPERTY(EditAnywhere, Category="Input|Input Mappings")
-	TArray<UInputMappingContext*> MobileExcludedMappingContexts;
-
+	// 직접 조작 모드 마우스 시점 입력 매핑
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Mapping")
+	TObjectPtr<UInputMappingContext> MouseLookContext;
+	
+	// 현재 플레이어 조작 모드
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Command|Control")
+	EControlMode CurrentControlMode = EControlMode::Command;
+	
 	/** Mobile controls widget to spawn */
 	UPROPERTY(EditAnywhere, Category="Input|Touch Controls")
 	TSubclassOf<UUserWidget> MobileControlsWidgetClass;
@@ -46,6 +53,9 @@ protected:
 	
 	virtual void SetPawn(APawn* InPawn) override;
 	void UpdateControlInputMode();
+	
+	// 조작 모드에 따른 입력 매핑 적용
+	void ApplyControlMode(EControlMode NewMode);
 
 	/** Gameplay initialization */
 	virtual void BeginPlay() override;
@@ -69,9 +79,6 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
 	TObjectPtr<UInputAction> PossessUnitAction;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
-	TObjectPtr<UInputMappingContext> DirectControlContext;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
 	TObjectPtr<UInputAction> ReturnCommandAction;
