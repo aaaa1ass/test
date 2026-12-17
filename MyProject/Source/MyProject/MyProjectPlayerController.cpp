@@ -12,7 +12,6 @@
 #include "MyProjectCharacter.h"
 #include "Commander/CommanderPawn.h"
 #include "Components/InputComponent.h"
-#include "InputCoreTypes.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
 #include "NavigationSystem.h"
@@ -146,9 +145,13 @@ void AMyProjectPlayerController::ClearUnitSelection()
 
 void AMyProjectPlayerController::SetPawn(APawn* InPawn)
 {
+	// 기존 빙의 대상 저장
+	APawn* PreviousPawn = GetPawn();
+
 	Super::SetPawn(InPawn);
 
-	if (HasActorBegunPlay())
+	// 실제 빙의 대상이 변경된 경우에만 갱신
+	if (HasActorBegunPlay() && PreviousPawn != GetPawn())
 	{
 		UpdateControlInputMode();
 	}
@@ -179,6 +182,12 @@ void AMyProjectPlayerController::ApplyControlMode(EControlMode NewMode)
 		return;
 	}
 	
+	// 이미 적용된 조작 모드인지 검사
+	if (bControlModeInitialized && CurrentControlMode == NewMode)
+	{
+		return;
+	}
+
 	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
 
 	if (!Subsystem)
@@ -203,6 +212,7 @@ void AMyProjectPlayerController::ApplyControlMode(EControlMode NewMode)
 	}
 
 	CurrentControlMode = NewMode;
+	bControlModeInitialized = true;
 	
 	switch (CurrentControlMode)
 	{
@@ -334,8 +344,6 @@ void AMyProjectPlayerController::HandleMoveOrder()
 
 	DrawDebugCircle(GetWorld(), Destination + FVector::UpVector * 5.f,45.f, 32, FColor::Blue, false, 
 		2.f, 0, 4.f,FVector::ForwardVector, FVector::RightVector, false);
-
-	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | Destination=%s"), Unit->GetUnitID(), *Destination.ToString());
 }
 
 void AMyProjectPlayerController::HandlePossessUnit()

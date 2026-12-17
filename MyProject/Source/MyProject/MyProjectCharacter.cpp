@@ -195,7 +195,7 @@ bool AMyProjectCharacter::ReceiveMoveOrder(int32 PlayerID, const FVector& Destin
 
 	CurrentOrder = NewOrder;
 
-	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Pending | Target=%s"), UnitID, CurrentOrder.OrderID, *Destination.ToString());
+	UE_LOG(LogMyProject, Log, TEXT("UnitID=%d | OrderID=%d | Pending | Target=%s"), UnitID, CurrentOrder.OrderID, *Destination.ToString());
 
 	return ExecuteMoveOrder();
 }
@@ -206,7 +206,7 @@ bool AMyProjectCharacter::ExecuteMoveOrder()
 	if (!AI)
 	{
 		CurrentOrder.OrderState = EUnitOrderState::Failed;
-		UE_LOG(LogTemp, Warning, TEXT("UnitID=%d | Controller=%s"),
+		UE_LOG(LogMyProject, Warning, TEXT("UnitID=%d | Controller=%s"),
 			UnitID, *GetNameSafe(GetController()));
 		return false;
 	}
@@ -238,18 +238,18 @@ bool AMyProjectCharacter::ExecuteMoveOrder()
 		ActiveMoveID = Result.MoveId;
 		MoveFinishedHandle = PathFollowing->OnRequestFinished.AddUObject(this, &AMyProjectCharacter::HandleMoveFinished);
 		CurrentOrder.OrderState = EUnitOrderState::Executing;
-		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Executing"),
+		UE_LOG(LogMyProject, Log, TEXT("UnitID=%d | OrderID=%d | Executing"),
 			UnitID, CurrentOrder.OrderID);
 		return true;
 
 	case EPathFollowingRequestResult::AlreadyAtGoal:
 		CurrentOrder.OrderState = EUnitOrderState::Completed;
-		UE_LOG(LogTemp, Log, TEXT("UnitID=%d | Already at goal"), UnitID);
+		UE_LOG(LogMyProject, Log, TEXT("UnitID=%d | Already at goal"), UnitID);
 		return true;
 
 	default:
 		CurrentOrder.OrderState = EUnitOrderState::Failed;
-		UE_LOG(LogTemp, Warning, TEXT("UnitID=%d | Move failed"), UnitID);
+		UE_LOG(LogMyProject, Warning, TEXT("UnitID=%d | Move failed"), UnitID);
 		return false;
 	}
 }
@@ -277,7 +277,7 @@ void AMyProjectCharacter::HandleMoveFinished(FAIRequestID RequestID, const FPath
 
 	CurrentOrder.OrderState = Result.IsSuccess() ? EUnitOrderState::Completed : EUnitOrderState::Failed;
 
-	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | %s"),
+	UE_LOG(LogMyProject, Log, TEXT("UnitID=%d | OrderID=%d | %s"),
 		UnitID, CurrentOrder.OrderID,
 		Result.IsSuccess() ? TEXT("Completed") : TEXT("Failed"));
 }
@@ -310,5 +310,5 @@ void AMyProjectCharacter::CancelCurrentMoveOrder()
 		AI->StopMovement();
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("UnitID=%d | OrderID=%d | Cancelled"), UnitID, CurrentOrder.OrderID);
+	UE_LOG(LogMyProject, Log, TEXT("UnitID=%d | OrderID=%d | Cancelled"), UnitID, CurrentOrder.OrderID);
 }

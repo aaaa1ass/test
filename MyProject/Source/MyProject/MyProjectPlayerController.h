@@ -39,6 +39,9 @@ protected:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Command|Control")
 	EControlMode CurrentControlMode = EControlMode::Command;
 	
+	// 최초 입력 모드 적용 여부
+	bool bControlModeInitialized = false;
+	
 	/** Mobile controls widget to spawn */
 	UPROPERTY(EditAnywhere, Category="Input|Touch Controls")
 	TSubclassOf<UUserWidget> MobileControlsWidgetClass;
