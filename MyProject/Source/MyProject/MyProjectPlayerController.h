@@ -72,10 +72,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
 	TObjectPtr<UInputMappingContext> DirectControlContext;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputAction> ReturnCommandAction;
+
 	UPROPERTY(Transient)
 	TWeakObjectPtr<APawn> SavedCommanderPawn;
 
 	void HandlePossessUnit();
+	void HandleReturnCommand();
 
 	// 현재 선택한 유닛
 	UPROPERTY(Transient)

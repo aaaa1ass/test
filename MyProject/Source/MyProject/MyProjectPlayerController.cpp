@@ -18,6 +18,7 @@
 #include "NavigationSystem.h"
 #include "EnhancedInputComponent.h"
 #include "InputAction.h"
+#include "AIController.h"
 
 void AMyProjectPlayerController::BeginPlay()
 {
@@ -60,6 +61,10 @@ void AMyProjectPlayerController::SetupInputComponent()
 			if (PossessUnitAction)
 			{
 				EnhancedInput->BindAction(PossessUnitAction, ETriggerEvent::Started,this, &AMyProjectPlayerController::HandlePossessUnit);
+			}
+			if (ReturnCommandAction)
+			{
+				EnhancedInput->BindAction(ReturnCommandAction,ETriggerEvent::Started,this, &AMyProjectPlayerController::HandleReturnCommand);
 			}
 		}
 		
@@ -314,4 +319,54 @@ void AMyProjectPlayerController::HandlePossessUnit()
 
 	ClearUnitSelection();
 	UE_LOG(LogTemp, Log, TEXT("Possessed: UnitID=%d"), Unit->GetUnitID());
+}
+
+void AMyProjectPlayerController::HandleReturnCommand()
+{
+	// 현재 직접 조작 중인 유닛 저장
+	AMyProjectCharacter* Unit = Cast<AMyProjectCharacter>(GetPawn());
+	
+	if (!HasAuthority() || !IsValid(Unit))
+	{
+		return;
+	}
+
+	ACommanderPawn* Commander = Cast<ACommanderPawn>(SavedCommanderPawn.Get());
+
+	if (!IsValid(Commander))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Commander pawn unavailable"));
+		return;
+	}
+
+	// 지휘 모드 복귀
+	Possess(Commander);
+
+	if (GetPawn() != Commander)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Return command failed"));
+		return;
+	}
+
+	SavedCommanderPawn.Reset();
+	
+	if (!IsValid(Unit))
+	{
+		return;
+	}
+	
+	// AIController가 존재하지 않으면 생성
+	if (!Unit->GetController())
+	{
+		Unit->SpawnDefaultController();
+	}
+	
+	// AIController 복구 여부 확인
+	if (!Cast<AAIController>(Unit->GetController()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AI restore failed: UnitID=%d"), Unit->GetUnitID());
+		return;
+	}
+	
+	UE_LOG(LogTemp, Log, TEXT("Returned to Command Mode | AI restored: UnitID=%d"), Unit->GetUnitID());
 }
