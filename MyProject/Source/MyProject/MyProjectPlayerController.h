@@ -61,6 +61,7 @@ protected:
 	
 	AMyProjectCharacter* FindUnitUnderCursor() const;
 	void HandleSelectUnit();
+	void HandleClearSelection();
 
 	// 싱글플레이 테스트용 지휘자 ID
 	UPROPERTY(EditDefaultsOnly, Category = "Command")
@@ -77,6 +78,18 @@ protected:
 
 	UPROPERTY(Transient)
 	TWeakObjectPtr<APawn> SavedCommanderPawn;
+	
+	// 유닛 선택 입력
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputAction> SelectUnitAction;
+
+	// 유닛 선택 해제 입력
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputAction> ClearSelectionAction;
+
+	// 이동 명령 입력
+	UPROPERTY(EditDefaultsOnly, Category = "Command|Input")
+	TObjectPtr<UInputAction> MoveOrderAction;
 
 	void HandlePossessUnit();
 	void HandleReturnCommand();

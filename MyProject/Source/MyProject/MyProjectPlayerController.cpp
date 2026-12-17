@@ -53,9 +53,6 @@ void AMyProjectPlayerController::SetupInputComponent()
 	// only add IMCs for local player controllers
 	if (IsLocalPlayerController())
 	{
-		InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleSelectUnit);
-		InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed,this, &AMyProjectPlayerController::HandleMoveOrder);
-		
 		if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent))
 		{
 			if (PossessUnitAction)
@@ -65,6 +62,21 @@ void AMyProjectPlayerController::SetupInputComponent()
 			if (ReturnCommandAction)
 			{
 				EnhancedInput->BindAction(ReturnCommandAction,ETriggerEvent::Started,this, &AMyProjectPlayerController::HandleReturnCommand);
+			}
+			
+			if (SelectUnitAction)
+			{
+				EnhancedInput->BindAction(SelectUnitAction,ETriggerEvent::Started,this,&AMyProjectPlayerController::HandleSelectUnit);
+			}
+
+			if (ClearSelectionAction)
+			{
+				EnhancedInput->BindAction(ClearSelectionAction,ETriggerEvent::Started,this,&AMyProjectPlayerController::HandleClearSelection);
+			}
+			
+			if (MoveOrderAction)
+			{
+				EnhancedInput->BindAction(MoveOrderAction,ETriggerEvent::Started,this,&AMyProjectPlayerController::HandleMoveOrder);
 			}
 		}
 		
@@ -369,3 +381,14 @@ void AMyProjectPlayerController::HandleReturnCommand()
 	
 	UE_LOG(LogTemp, Log, TEXT("Returned to Command Mode | AI restored: UnitID=%d"), Unit->GetUnitID());
 }
+
+void AMyProjectPlayerController::HandleClearSelection()
+{
+	if (!Cast<ACommanderPawn>(GetPawn()))
+	{
+		return;
+	}
+
+	ClearUnitSelection();
+}
+
